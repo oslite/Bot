@@ -19,7 +19,7 @@ AUTH_PORT = int(os.getenv("PORT", os.getenv("AUTH_PORT", "7331")))
 SERVER_HOST = os.getenv("SERVER_HOST", "0.0.0.0")
 BASE_EXE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "base.exe")
 BUILDS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "builds")
-KEY_MARKER = b"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+KEY_MARKER = b"################################"
 
 os.makedirs(BUILDS_DIR, exist_ok=True)
 
@@ -207,6 +207,16 @@ def main():
     loaded = db.load_keys_file(keys_file)
     if loaded:
         print(f"Loaded {loaded} new keys from keys.txt")
+
+    if os.path.exists(BASE_EXE):
+        size = os.path.getsize(BASE_EXE)
+        with open(BASE_EXE, "rb") as f:
+            data = f.read()
+        has_marker = KEY_MARKER in data
+        print(f"base.exe: {size} bytes, marker present: {has_marker}")
+    else:
+        print(f"WARNING: base.exe NOT FOUND at {BASE_EXE}")
+
     client.run(TOKEN)
 
 
